@@ -1,0 +1,53 @@
+NET PAY - GAME LICENCE
+
+Copyright (c) 2026 Martin Carlos Araya. All rights reserved.
+
+"The Game" means Net Pay, including its source code, rules, scenarios, text,
+graphics, sounds and documentation. "The Author" means Martin Carlos Araya.
+"The Official Page" means any web page where the Author himself publishes the
+Game, including https://ayaranitram.github.io/net-pay/
+
+1. WHAT YOU MAY DO, FREE OF CHARGE
+   a. Play the Game on the Official Page, for any purpose, including personal
+      use, teaching, training, and events at work or at school.
+   b. Share links to the Official Page.
+   c. Make and share screenshots, videos and streams of the Game, including
+      in articles, courses and presentations, if you name the Game and its
+      Author.
+   Copies that a web browser makes automatically in order to run the Game
+   from the Official Page are allowed.
+
+2. WHAT NEEDS THE AUTHOR'S PRIOR WRITTEN PERMISSION
+   a. Copying, hosting, publishing or redistributing the Game or any part of
+      it anywhere other than the Official Page.
+   b. Modifying the Game, or making or distributing works based on it.
+   c. Selling the Game, charging for access to it, or including it in another
+      product or service.
+   d. Removing or changing copyright or licence notices.
+
+3. GITHUB
+   This repository is public so that the Game can be played. It is not open
+   source. GitHub's Terms of Service let other GitHub users view this
+   repository and fork it within GitHub. Nothing here limits those rights,
+   and nothing here extends them.
+
+4. THIRD-PARTY MATERIAL
+   The fonts in the "fonts" folder are not covered by this licence. They
+   belong to their own authors and are used under the SIL Open Font License
+   1.1. See THIRD-PARTY.md.
+
+5. RIGHTS RESERVED
+   The Author keeps all rights that this licence does not expressly grant.
+   Rights that the law gives you and that cannot be excluded, such as fair
+   use or fair dealing, are not affected. The permissions in section 1 end
+   if you break the terms of this licence.
+
+6. NO WARRANTY
+   The Game is provided "as is", without warranty of any kind, express or
+   implied. It is entertainment: it simplifies geology and reservoir
+   engineering and must not be used for technical, financial or operational
+   decisions. To the extent the law allows, the Author is not liable for any
+   damage arising from the Game or its use.
+
+To ask for permission, contact the Author through
+https://github.com/ayaranitram/net-pay

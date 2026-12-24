@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- Net Pay. Copyright (c) 2026 Martin Carlos Araya. All rights reserved. See LICENSE.txt. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Net Pay</title>
+<meta name="description" content="A falling-block puzzle game for geologists and reservoir engineers. Build a reservoir, seal it with shale, then drill it before the pressure runs out.">
+<meta name="author" content="Martin Carlos Araya">
+<meta property="og:title" content="Net Pay"><meta property="og:type" content="website"><meta property="og:url" content="https://ayaranitram.github.io/net-pay/">
+<meta property="og:description" content="A falling-block puzzle game for geologists and reservoir engineers.">
+<meta name="theme-color" content="#33202a">
+<link rel="canonical" href="https://ayaranitram.github.io/net-pay/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#fff3dc;--soft:#dcc6b8;--rock:#2b1a21;--deep:#20141b;--rig:#ffcf33}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#33202a;color:var(--ink);font:500 16px/1.45 Barlow,"Segoe UI",sans-serif;overflow:hidden}
+#earth{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+h1,h2,h3,b,.num,button{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(38px,5vw,52px);white-space:nowrap;font-weight:800;line-height:.95;margin:0;color:#3a1d24}
+h2{font-size:36px;font-weight:800;line-height:1.05;margin:0}h3{font-size:23px;line-height:1.1;margin:0}
+p{margin:0;text-wrap:pretty}#cp{text-wrap:balance}
+main{height:100%;max-width:1040px;margin:auto;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) auto minmax(0,1fr);gap:10px 26px;padding:14px 16px}
+#left,#right{display:flex;flex-direction:column;gap:14px}
+#left{align-items:flex-end;text-align:right}#right{align-items:flex-start}
+#stage{position:relative;display:flex;justify-content:center;height:100%;width:var(--bw,300px)}
+#board{display:block;border:5px solid #f0dfc4;border-top-width:9px;border-radius:5px;box-sizing:content-box;touch-action:none;box-shadow:0 0 0 3px #3a1d24}
+.panel{background:var(--rock);border-radius:8px;padding:11px 15px;width:100%;max-width:190px}
+.panel span{display:block;font-size:15px;color:var(--soft)}
+.num{font-size:36px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
+.bar{height:13px;background:#120b0f;border-radius:7px;margin-top:7px;overflow:hidden}
+#pbar{height:100%;width:100%;background:var(--rig);border-radius:7px;transition:width .5s}
+.low #pbar{background:#ff6a4d}.low #pnum{color:#ff9a84}
+.panel canvas{display:block;margin:5px 0 0}#left .panel canvas{margin-left:auto}
+#say{grid-column:1/-1;text-align:center;min-height:48px;display:flex;align-items:center;justify-content:center;background:var(--rock);border-radius:8px;padding:4px 16px;max-width:640px;width:100%;justify-self:center;line-height:1.3}
+button{font-weight:700;font-size:20px;min-height:44px;padding:6px 18px;border:0;border-radius:7px;background:#f0dfc4;color:#3a1d24;cursor:pointer;touch-action:manipulation}
+button:hover{background:#fff}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.go{background:var(--rig);font-size:25px;min-height:54px;padding:6px 30px}.go:hover{background:#ffe07a}
+.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button{font-size:17px;padding:4px 13px}
+#cover{position:absolute;z-index:2;top:9px;left:50%;transform:translateX(-50%);width:max(100% - 10px,min(300px,100vw - 24px));max-height:calc(100% - 14px);overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center;padding:24px 16px;background:#20141bee;border-radius:0 0 12px 12px}
+#mute2{display:none}#pad{display:none;grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#pad button{padding:0;min-height:52px;font-size:18px}#pad svg{width:26px;height:26px;display:block;margin:auto}
+dialog{border:0;border-radius:12px;background:var(--rock);color:var(--ink);padding:24px;width:min(860px,calc(100vw - 24px));max-height:calc(100% - 24px);overflow:auto}
+dialog::backdrop{background:#160d12cc}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}
+#scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:22px 26px}
+.scene{display:grid;grid-template-columns:auto minmax(0,1fr);gap:15px;align-items:start}.scene canvas{border-radius:5px}
+.scene p{font-size:16px;margin-top:5px;color:#f1dfd2}
+#keys{margin-top:22px;padding-top:16px;border-top:2px solid #523640;display:flex;flex-wrap:wrap;gap:8px 22px}
+#keys b{color:var(--rig);font-size:19px;margin-right:5px}
+#cover .tools{justify-content:center}.copy{font-size:14px;color:var(--soft)}.copy a{color:var(--ink)}#guide .copy{margin-top:18px}
+#scenarios{width:min(640px,calc(100vw - 24px))}#sclist{display:grid;gap:22px}.scn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}.scn canvas{border-radius:5px}.scn p{color:#f1dfd2;margin-top:4px}.scn .goal{color:var(--rig);font-weight:600}.scn .tools{margin-top:10px;align-items:center}.scn .tools button{background:var(--rig);font-size:19px;padding:4px 24px}.scn .tools span{font-size:15px;color:var(--soft)}#scnote{margin-top:20px;padding-top:14px;border-top:2px solid #523640;font-size:15px;color:var(--soft)}
+@media(max-width:480px){.scn{grid-template-columns:minmax(0,1fr)}}
+#rt{outline:0}
+#report{width:min(520px,calc(100vw - 24px));background:#f6ead6;color:#3a1d24}
+#report .big{font:800 72px/1 "Barlow Condensed",sans-serif;margin:8px 0 2px}
+#report dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 16px;margin:18px 0 22px;border-top:3px solid #3a1d24;padding-top:14px}
+#report dd{margin:0;font-weight:600;text-align:right}#report .go{width:100%}#chg{width:100%;margin-top:8px;background:#e6d2b3}#chg:hover{background:#dcc49f}
+#mix{width:min(480px,calc(100vw - 24px))}#mix p{color:#f1dfd2}#mix .go{width:100%;margin-top:14px}#mixnote{margin-top:8px;text-align:center;font-size:15px}
+#levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}#levels button{padding:4px;background:#523640;color:var(--ink)}#levels button:hover{background:#6b4753}#levels button[aria-pressed=true]{background:var(--rig);color:#3a1d24}#levels button:disabled{opacity:.45;cursor:default}
+#mixrows{margin:8px 0}#mixrows label{display:grid;grid-template-columns:30px 52px minmax(0,1fr) 54px;gap:12px;align-items:center;min-height:46px}#mixrows canvas{display:block;border-radius:4px}
+#flatrow{display:grid;grid-template-columns:30px minmax(0,1fr) 52px;gap:12px;align-items:center;min-height:46px;margin:-8px 0 10px;cursor:pointer}#flaticon{display:block}
+#wflat{appearance:none;width:52px;height:30px;margin:0;border-radius:15px;background:#120b0f;border:2px solid #8b6a74;position:relative;cursor:pointer;transition:background .15s}#wflat::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#dcc6b8;transition:transform .15s}#wflat:checked{background:var(--rig);border-color:var(--rig)}#wflat:checked::after{transform:translateX(22px);background:#3a1d24}#wflat:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#mixrows input{width:100%;height:44px;margin:0;accent-color:var(--rig);cursor:pointer}#mixrows output{font:700 23px "Barlow Condensed","Arial Narrow",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:700px),(pointer:coarse){#pad{display:grid}}
+@media(max-width:700px){
+ main{grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) auto;gap:7px 10px;padding:8px 12px 10px}
+ #left,#right{flex-direction:row;gap:7px;text-align:left;align-items:stretch}#stage{grid-column:1/-1;grid-row:2;justify-self:center}
+ h1,.wide{display:none!important}#pause{height:100%;width:44px;padding:0;font-size:0;display:grid;place-content:center}#pause::before{content:'';width:16px;height:18px;border:solid;border-width:0 5px}#right .panel{padding:6px}#mute2{display:block}.panel{padding:6px 8px;width:auto}.panel span{font-size:13px;line-height:1.2}.num{font-size:22px}.bar{height:7px;margin-top:3px}
+ #left .panel{flex:1}#say{height:46px;min-height:0;font-size:14px;padding:3px 10px}
+ .scene{gap:12px}dialog{padding:16px}
+}
+@media(orientation:landscape) and (max-height:640px){
+ main{grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) auto minmax(0,1fr);gap:7px 10px;padding:8px 12px}
+ #left,#right{flex-direction:row;gap:7px;text-align:left;align-items:flex-start}#stage{grid-column:2;grid-row:1/-1}
+ h1,.wide{display:none!important}.panel{width:auto;padding:6px 8px}#right .panel{padding:6px}.panel span{font-size:13px;line-height:1.2}.num{font-size:22px}.bar{height:7px;margin-top:3px}#left .panel{flex:1;max-width:120px}
+ #right .tools button{height:56px;width:44px;padding:0;font-size:0;display:grid;place-content:center}#pause::before{content:'';width:16px;height:18px;border:solid;border-width:0 5px}#mute2{display:block}
+ #say{grid-column:1;grid-row:2;height:auto;font-size:14px;padding:4px 10px}
+ #pad{grid-row:3;grid-template-columns:repeat(6,minmax(0,1fr)) var(--bw,200px) repeat(6,minmax(0,1fr));column-gap:5px;margin-inline:0;pointer-events:none}
+ #pad button{pointer-events:auto;grid-row:1}#pad [data-a=left]{grid-column:1/4}#pad [data-a=right]{grid-column:4/7}#pad [data-a=turn]{grid-column:8/10}#pad [data-a=drop]{grid-column:10/12}#pad [data-a=hold]{grid-column:12/14}
+ #cover{padding:12px 14px;gap:8px}#cover h2{font-size:28px}
+}
+</style></head><body>
+<svg id="earth" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a5b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H1000V230H0z"/><ellipse cx="800" cy="112" rx="42" ry="48" fill="#fff0c4"/>
+<path fill="#d9775a" d="M0 160Q120 95 250 150T520 135T780 150T1000 110V260H0z"/><path fill="#a9544c" d="M0 190Q180 145 380 185T760 180T1000 165V280H0z"/>
+<path fill="#7c3f41" d="M0 212Q250 196 500 210T1000 202V700H0z"/><path fill="#c98a55" d="M0 292Q240 232 500 262T1000 296V345Q740 305 500 312T0 345z"/>
+<path fill="#63323a" d="M0 345Q240 285 500 312T1000 345V700H0z"/><path fill="#8d5247" d="M0 430Q240 365 500 392T1000 430V462Q740 425 500 425T0 465z"/>
+<path fill="#4a2732" d="M0 465Q240 400 500 425T1000 462V700H0z"/><path fill="#33202a" d="M0 570Q240 510 500 532T1000 566V700H0z"/><path fill="#6d3d40" d="M0 640Q240 590 500 606T1000 640V655Q740 622 500 621T0 656z"/>
+</svg>
+<main>
+ <div id="left"><h1>Net Pay</h1>
+  <div class="panel"><span id="npvl">NPV</span><div class="num" id="npv">$0M</div></div>
+  <div class="panel" id="press"><span>Pressure</span><div class="num" id="pnum">100%</div><div class="bar"><div id="pbar"></div></div></div>
+  <div class="panel wide"><span id="bl">Best NPV</span><div class="num" id="best">$0M</div></div>
+ </div>
+ <div id="stage"><canvas id="board" role="img" aria-label="Game board: a cross-section of the reservoir"></canvas>
+  <div id="cover"><h2 id="ct">Build it, seal it, drain it</h2><p id="cp">Stack fluids, cap them with shale, then land a well.</p><button class="go" id="go">Start drilling</button><div class="tools"><button id="scen">Scenarios</button><button id="diff">Difficulty: Medium</button></div><div class="tools"><button id="how">How to play</button><button id="mute2">Sound on</button></div><p class="copy">© 2026 Martin Carlos Araya</p></div></div>
+ <div id="right">
+  <div class="panel"><span>Next</span><canvas id="next"></canvas></div>
+  <div class="panel"><span>Hold</span><canvas id="hold"></canvas></div>
+  <div class="panel wide"><span id="fl">Field</span><div class="num" id="lvl">1</div></div>
+  <div class="tools"><button id="pause">Pause</button><button id="mute" class="wide">Sound on</button><button id="help" class="wide">How to play</button></div>
+ </div>
+ <div id="say" role="status">Dashed line: open contact. Pale bar: barrier between compartments.</div>
+ <div id="pad">
+  <button data-a="left" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M16 4L7 12l9 8z" fill="currentColor"/></svg></button>
+  <button data-a="turn" id="turn">Turn</button><button data-a="drop">Drop</button><button data-a="hold">Hold</button>
+  <button data-a="right" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8z" fill="currentColor"/></svg></button>
+ </div>
+</main>
+<dialog id="guide" aria-labelledby="gt"><div class="top"><h2 id="gt">How to play</h2><button id="shut">Close</button></div><div id="scenes"></div>
+ <div id="keys"><span><b>← →</b>move</span><span><b>↑</b>turn clockwise, or switch a well to an injector</span><span><b>↓</b>down</span><span><b>Space</b>drop</span><span><b>C</b>hold</span><span><b>P</b>pause</span><span><b>M</b>sound</span><span><b>Touch</b>drag to move, tap to turn or switch a well, flick down to drop</span></div><p class="copy">© 2026 Martin Carlos Araya. All rights reserved. Free to play on this page. <a href="LICENSE.txt">Licence</a> · <a href="fonts/LICENSE-Barlow.txt">Fonts</a></p></dialog>
+<dialog id="mix" aria-labelledby="mt"><div class="top"><h2 id="mt">Difficulty</h2><button id="mixshut">Close</button></div>
+ <div id="levels" role="group" aria-label="Difficulty"><button data-l="easy">Easy</button><button data-l="medium">Medium</button><button data-l="hard">Hard</button><button data-l="custom">Custom</button></div>
+ <p>Move a slider to make your own mix. The figures show roughly how often each block comes up. Faults sets how often one side of the field moves.</p>
+ <div id="mixrows"></div>
+ <label id="flatrow" for="wflat"><canvas id="flaticon" aria-hidden="true"></canvas><span>Shale in rows of four, easier to seal</span><input type="checkbox" id="wflat"></label>
+ <p>Whatever the mix, wells wait until there is something to drill, and shale is rare in the first rows. Easy also loses pressure 40% more slowly.</p>
+ <button class="go" id="mixgo">Start a new field</button><p id="mixnote"></p></dialog>
+<dialog id="scenarios" aria-labelledby="sct"><div class="top"><h2 id="sct">Scenarios</h2><button id="scshut">Close</button></div><div id="sclist"></div><p id="scnote"></p></dialog>
+<dialog id="report" aria-labelledby="rt"><h2 id="rt" tabindex="-1" autofocus>Field report</h2><p id="why"></p><div class="big" id="rn"></div><p id="rb"></p><dl id="rows"></dl><button class="go" id="again">Drill a new field</button><button id="chg">Change difficulty</button></dialog>
+<script src="rules.js"></script><script src="field.js"></script><script src="game.js"></script>
+</body></html>

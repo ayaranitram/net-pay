@@ -1,0 +1,13 @@
+{
+  "name": "net-pay",
+  "version": "1.0.0",
+  "description": "A falling-block puzzle game for geologists and reservoir engineers",
+  "author": "Martin Carlos Araya",
+  "homepage": "https://ayaranitram.github.io/net-pay/",
+  "repository": "github:ayaranitram/net-pay",
+  "license": "SEE LICENSE IN LICENSE.txt",
+  "private": true,
+  "scripts": {
+    "test": "node tests/rules.test.js"
+  }
+}
