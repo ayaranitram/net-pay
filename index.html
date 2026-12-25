@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- Net Pay. Copyright (c) 2026 Martin Carlos Araya. All rights reserved. See LICENSE.txt. -->
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Net Pay</title>
 <meta name="description" content="A falling-block puzzle game for geologists and reservoir engineers. Build a reservoir, seal it with shale, then drill it before the pressure runs out.">
 <meta name="author" content="Martin Carlos Araya">
@@ -8,6 +8,10 @@
 <meta property="og:description" content="A falling-block puzzle game for geologists and reservoir engineers.">
 <meta name="theme-color" content="#33202a">
 <link rel="canonical" href="https://ayaranitram.github.io/net-pay/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Net Pay"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <style>
 @font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
@@ -56,6 +60,8 @@ dialog::backdrop{background:#160d12cc}
 #cover .tools{justify-content:center}.copy{font-size:14px;color:var(--soft)}.copy a{color:var(--ink)}#guide .copy{margin-top:18px}
 #scenarios{width:min(640px,calc(100vw - 24px))}#sclist{display:grid;gap:22px}.scn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start}.scn canvas{border-radius:5px}.scn p{color:#f1dfd2;margin-top:4px}.scn .goal{color:var(--rig);font-weight:600}.scn .tools{margin-top:10px;align-items:center}.scn .tools button{background:var(--rig);font-size:19px;padding:4px 24px}.scn .tools span{font-size:15px;color:var(--soft)}#scnote{margin-top:20px;padding-top:14px;border-top:2px solid #523640;font-size:15px;color:var(--soft)}
 @media(max-width:480px){.scn{grid-template-columns:minmax(0,1fr)}}
+#top,#app{width:min(480px,calc(100vw - 24px))}#toplist{list-style:none;margin:0 0 14px;padding:0}#toplist li{display:grid;grid-template-columns:28px minmax(0,1fr) auto 104px;gap:12px;align-items:baseline;padding:7px 0;border-bottom:1px solid #523640}#toplist b{font-size:20px;color:var(--soft)}#toplist .num{font-size:27px}#toplist li:first-child .num{color:var(--rig)}#toplist .day{text-align:right;color:var(--soft);font-size:15px}#topnote,#app p{color:var(--soft);font-size:15px}
+#app ol{margin:0 0 16px;padding-left:24px}#app li{padding:5px 0}#app li b{font-size:19px;color:var(--rig)}
 #rt{outline:0}
 #report{width:min(520px,calc(100vw - 24px));background:#f6ead6;color:#3a1d24}
 #report .big{font:800 72px/1 "Barlow Condensed",sans-serif;margin:8px 0 2px}
@@ -85,6 +91,10 @@ dialog::backdrop{background:#160d12cc}
  #pad button{pointer-events:auto;grid-row:1}#pad [data-a=left]{grid-column:1/4}#pad [data-a=right]{grid-column:4/7}#pad [data-a=turn]{grid-column:8/10}#pad [data-a=drop]{grid-column:10/12}#pad [data-a=hold]{grid-column:12/14}
  #cover{padding:12px 14px;gap:8px}#cover h2{font-size:28px}
 }
+/* installed on a phone: stay clear of the notch and the home bar */
+main{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+@media(max-width:700px),(orientation:landscape) and (max-height:640px){main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
+@media(max-height:380px){#cp,#cover .copy{display:none}}
 </style></head><body>
 <svg id="earth" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
 <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a5b"/><stop offset="1" stop-color="#ffd08a"/></linearGradient></defs>
@@ -101,7 +111,7 @@ dialog::backdrop{background:#160d12cc}
   <div class="panel wide"><span id="bl">Best NPV</span><div class="num" id="best">$0M</div></div>
  </div>
  <div id="stage"><canvas id="board" role="img" aria-label="Game board: a cross-section of the reservoir"></canvas>
-  <div id="cover"><h2 id="ct">Build it, seal it, drain it</h2><p id="cp">Stack fluids, cap them with shale, then land a well.</p><button class="go" id="go">Start drilling</button><div class="tools"><button id="scen">Scenarios</button><button id="diff">Difficulty: Medium</button></div><div class="tools"><button id="how">How to play</button><button id="mute2">Sound on</button></div><p class="copy">© 2026 Martin Carlos Araya</p></div></div>
+  <div id="cover"><h2 id="ct">Build it, seal it, drain it</h2><p id="cp">Stack fluids, cap them with shale, then land a well.</p><button class="go" id="go">Start drilling</button><div class="tools"><button id="scen">Scenarios</button><button id="diff">Difficulty: Medium</button></div><div class="tools"><button id="how">How to play</button><button id="topbtn">Top 10</button><button id="mute2">Sound on</button></div><button id="install" hidden>Install app</button><p class="copy">© 2026 Martin Carlos Araya</p></div></div>
  <div id="right">
   <div class="panel"><span>Next</span><canvas id="next"></canvas></div>
   <div class="panel"><span>Hold</span><canvas id="hold"></canvas></div>
@@ -125,6 +135,11 @@ dialog::backdrop{background:#160d12cc}
  <p>Whatever the mix, wells wait until there is something to drill, and shale is rare in the first rows. Easy also loses pressure 40% more slowly.</p>
  <button class="go" id="mixgo">Start a new field</button><p id="mixnote"></p></dialog>
 <dialog id="scenarios" aria-labelledby="sct"><div class="top"><h2 id="sct">Scenarios</h2><button id="scshut">Close</button></div><div id="sclist"></div><p id="scnote"></p></dialog>
+<dialog id="top" aria-labelledby="tt"><div class="top"><h2 id="tt">Top 10 NPV</h2><button id="topshut">Close</button></div><ol id="toplist"></ol><p id="topnote"></p></dialog>
+<dialog id="app" aria-labelledby="at"><div class="top"><h2 id="at">Install Net Pay</h2><button id="appshut">Close</button></div>
+ <ol id="howapple" hidden><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b>, the square with an arrow pointing up.</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+ <ol id="howother" hidden><li>Open your browser’s <b>menu</b>, usually three dots or lines.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm. The game appears with your other apps.</li></ol>
+ <p>Installed, the game opens full screen and works without a connection. On an iPhone or iPad, the app starts its own Top 10 list.</p></dialog>
 <dialog id="report" aria-labelledby="rt"><h2 id="rt" tabindex="-1" autofocus>Field report</h2><p id="why"></p><div class="big" id="rn"></div><p id="rb"></p><dl id="rows"></dl><button class="go" id="again">Drill a new field</button><button id="chg">Change difficulty</button></dialog>
 <script src="rules.js"></script><script src="field.js"></script><script src="game.js"></script>
 </body></html>

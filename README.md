@@ -6,6 +6,14 @@ A falling-block puzzle game for geologists and reservoir engineers. Stack gas, o
 
 It runs in the browser on computers and phones. There is nothing to install, no account and no tracking. Settings and best scores stay in your own browser.
 
+## Install it as an app
+
+- **Android:** open the page in Chrome and tap **Install app** on the start screen.
+- **iPhone and iPad:** open the page in Safari, tap **Share**, then **Add to Home Screen**.
+- **Computer:** in Chrome or Edge, click **Install app** on the start screen.
+
+The installed game opens in its own window and also works offline.
+
 ## How to play
 
 | Key | Action |
@@ -28,6 +36,8 @@ On a phone, use the buttons, or drag to move, tap to turn and flick down to drop
 
 **How to play** in the game shows each rule as an animation. **Scenarios** offers three preset fields with a recovery goal: a thin oil rim, a strong aquifer and a faulted field.
 
+**Top 10** keeps your ten highest NPVs from open fields, on every difficulty. The list stays on your device.
+
 The game simplifies real reservoir behaviour. It is not an engineering tool.
 
 ## Files
@@ -38,6 +48,7 @@ The game simplifies real reservoir behaviour. It is not an engineering tool.
 | `rules.js` | Game rules, difficulty levels and scenarios. All the tuning numbers are at the top |
 | `field.js` | Drawing and animation |
 | `game.js` | Controls, scores, menus and sound |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Installing the game and playing offline |
 | `fonts/` | Barlow and Barlow Condensed |
 | `tests/` | Rule tests and simulated players |
 

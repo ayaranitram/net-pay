@@ -11,7 +11,16 @@ let level = store.get('level'), custom = null;
 try { const m = JSON.parse(store.get('mix')); if (m) m.F ??= 2; if (m && BLOCKS.every(([k, , lo, hi = 60]) => m[k] >= lo && m[k] <= hi)) custom = m; } catch {}
 if (!NAMES[level] || (level === 'custom' && !custom)) level = 'medium';
 const mixOf = l => ({ ...(l === 'custom' ? custom : Rules.LEVELS[l]) });
+// ---- top 10: the highest NPVs of open fields, on every difficulty ----
+let top10 = null; try { const t = JSON.parse(store.get('top')); if (Array.isArray(t)) top10 = t.filter(e => e && Number.isFinite(e.v) && NAMES[e.l]).slice(0, 10); } catch {}
+const today = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+function enter(v, l, d = today()) { // returns the place in the list, or 0
+  if (!(v > 0)) return 0; const e = { v, l, d }; let i = top10.findIndex(q => q.v < v); if (i < 0) i = top10.length;
+  if (i > 9) return 0; top10.splice(i, 0, e); top10.length = Math.min(10, top10.length); store.set('top', JSON.stringify(top10)); return i + 1;
+}
 const bestKey = l => (l === 'medium' ? 'best' : 'best-' + l);
+
+if (!top10) { top10 = []; for (const l in NAMES) enter(+store.get(bestKey(l)), l, ''); } // first visit with this version: start from the records already kept
 
 // ---- sound ----
 let ac; const tone = (f, d = .1, type = 'sine', v = .08, to) => {
@@ -188,8 +197,8 @@ function event(e) {
 }
 function cover(t, p, b) { $('ct').textContent = t; $('cp').textContent = p; $('go').textContent = b; $('cover').hidden = false; }
 // Keeps a record even if the field is abandoned.
-const live = on => store.set('live', on && S && !S.scn && (mode === 'play' || mode === 'pause') ? JSON.stringify([S.level, S.npv]) : ''); // a field left open; counted only if the page never comes back
-function bank() { if (S && !S.scn && (mode === 'play' || mode === 'pause') && S.npv > best) { best = S.npv; store.set(bestKey(S.level), best); } }
+const live = on => store.set('live', on && S && !S.scn && (mode === 'play' || mode === 'pause') ? JSON.stringify([S.level, S.npv, today()]) : ''); // a field left open; counted only if the page never comes back
+function bank() { if (!S || S.scn || (mode !== 'play' && mode !== 'pause')) return; enter(S.npv, S.level); if (S.npv > best) { best = S.npv; store.set(bestKey(S.level), best); } }
 addEventListener('pagehide', () => live(true));
 function start(k) { const c = typeof k === 'string' ? SCN[k] : null; bank(); live(false); best = +store.get(bestKey(level)) || 0; F.load(Rules.board(c ? c.rows : ['.'.repeat(W)], H)); S = fresh();
   if (c) { let gas = 0, n = 0; F.g.flat().forEach(q => { if (!q || !Rules.hc(q)) return; q.orig = true; if (q.t === 'G') gas++; if (Rules.counts(c, q)) n++; }); Object.assign(S, { scn: k, level: 'medium', mix: { ...c.mix }, got: 0, total: n, gasGot: 0, gasTotal: gas }); }
@@ -198,9 +207,9 @@ function pause() { if (mode !== 'play') return; mode = 'pause'; F.paused = true;
 function resume() { mode = 'play'; F.paused = false; $('cover').hidden = true; $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-pressed', 'false'); }
 let shownAt = 0; const tooSoon = () => performance.now() - shownAt < 600; // ignore keys and taps meant for the game
 function end(why, won) {
-  mode = 'over'; busy = false; saved = null; S.cur = null; const s = S.st, c = scn(), rec = !c && S.npv > best; live(false); if (rec) { best = S.npv; store.set(bestKey(S.level), best); }
+  mode = 'over'; busy = false; saved = null; S.cur = null; const s = S.st, c = scn(), rec = !c && S.npv > best, place = c ? 0 : enter(S.npv, S.level); live(false); if (rec) { best = S.npv; store.set(bestKey(S.level), best); }
   const hc = s.G + s.O, out = s.pG + s.pO, liq = s.pO + s.pW, pc = (a, b) => (b ? Math.round(100 * a / b) + '%' : '–');
-  $('why').textContent = why; $('rn').textContent = $('npv').textContent; $('rb').textContent = rec ? 'Your best field yet.' : `Best so far on this difficulty: $${best}M`;
+  $('why').textContent = why; $('rn').textContent = $('npv').textContent; $('rb').textContent = (place ? `Number ${place} in your top 10. ` : '') + (rec ? `Your best on ${NAMES[S.level]}.` : `Your best on ${NAMES[S.level]}: $${best}M`);
   $('rt').textContent = c ? (won ? 'Goal reached' : 'Goal missed') : 'Field report'; $('again').textContent = c ? (won ? 'Play it again' : 'Try again') : 'Drill a new field'; $('chg').textContent = c ? 'Other scenarios' : 'Change difficulty';
   if (c) {
     const was = +store.get(doneKey(S.scn)) || 0, now = won ? Math.max(1, c.limit - S.n + 1) : 0; if (now > was) store.set(doneKey(S.scn), now); // pieces to spare, plus one
@@ -293,6 +302,28 @@ function openScenarios() {
 }
 $('sclist').onclick = e => { const k = e.target.dataset.k; if (!k) return; $('scenarios').close(); document.activeElement?.blur(); $('pause').textContent = 'Pause'; $('pause').setAttribute('aria-pressed', 'false'); start(k); };
 
+// ---- top 10 dialog ----
+function openTop() {
+  $('toplist').innerHTML = top10.map((e, i) => `<li><b>${i + 1}</b><span class="num">$${Math.round(e.v)}M</span><span>${NAMES[e.l]}</span><span class="day"></span></li>`).join('');
+  [...$('toplist').children].forEach((li, i) => { const d = /^\d{4}-\d\d-\d\d$/.test(top10[i].d) ? new Date(top10[i].d + 'T12:00') : null; li.querySelector('.day').textContent = d ? d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Earlier'; });
+  $('toplist').hidden = !top10.length; $('topnote').textContent = top10.length ? 'Open fields only. The list is kept on this device.' : 'Finish an open field with a positive NPV and it will appear here.'; $('top').showModal();
+}
+$('topbtn').onclick = e => { e.currentTarget.blur(); openTop(); }; $('topshut').onclick = () => $('top').close();
+
+// ---- install as an app ----
+let ask = null; const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const offer = () => { $('install').hidden = installed() || !(ask || matchMedia('(pointer:coarse)').matches); };
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; offer(); });
+addEventListener('appinstalled', () => { ask = null; $('install').hidden = true; });
+$('install').onclick = async e => {
+  e.currentTarget.blur(); if (ask) { const a = ask; ask = null; a.prompt(); await a.userChoice; return offer(); }
+  $(apple ? 'howapple' : 'howother').hidden = false; $('app').showModal();
+};
+$('appshut').onclick = () => $('app').close(); offer();
+if (installed()) navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear the scores
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 // ---- controls ----
 const KEY = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'turn', ArrowDown: 'down', ' ': 'drop', c: 'hold', p: 'pause', Escape: 'pause' };
 addEventListener('keydown', e => {
@@ -324,7 +355,7 @@ function keep() { saved = JSON.stringify({ S, g: F.g.map(r => r.map(c => c && { 
 function boot(d) {
   if (S) return; // the player already started
   S = fresh(); S.hold = { s: [[0, 0]], t: ['D'] };
-  if (!(d && d.saved)) try { const [l, v] = JSON.parse(store.get('live') || '[]'); if (NAMES[l] && v > (+store.get(bestKey(l)) || 0)) store.set(bestKey(l), v); } catch {}
+  if (!(d && d.saved)) try { const [l, v, day] = JSON.parse(store.get('live') || '[]'); if (NAMES[l]) enter(v, l, day || ''); if (NAMES[l] && v > (+store.get(bestKey(l)) || 0)) store.set(bestKey(l), v); } catch {}
   store.set('live', '');
   if (d && d.saved) { const o = JSON.parse(d.saved); S = o.S; S.level ??= 'medium'; F.g = o.g; F.g.flat().forEach(c => { if (c && c.sealed) c.fuse = 0; }); saved = d.saved; mode = 'play'; pause(); }
   else F.load(['.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........', '.........', '......D..', '.....SSS.', 'GG..SGGGS', 'OGGSOGGOO', 'OOWGOOOOO', 'WOOGWOOWW', 'WWOOWWWWW']);
